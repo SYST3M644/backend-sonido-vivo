@@ -17,6 +17,8 @@ public class PedidoService {
 
     private static final List<String> ESTADOS = List.of("en preparacion", "despachado", "entregado");
 
+    private static final List<String> ENTREGAS = List.of("despacho", "retiro en tienda");
+
     private final PedidoRepository repository;
 
     public PedidoService(PedidoRepository repository) {
@@ -50,6 +52,32 @@ public class PedidoService {
     }
 
     public Pedido crear(Pedido pedido) {
+        if (pedido.getCliente() == null || pedido.getCliente().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar el nombre del cliente");
+        }
+
+        if (pedido.getTotal() == null || pedido.getTotal() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El total debe ser mayor a 0");
+        }
+
+        if (pedido.getEntrega() == null || !ENTREGAS.contains(pedido.getEntrega())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La entrega debe ser despacho o retiro en tienda");
+        }
+
+        if (pedido.getItems() == null || pedido.getItems().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El pedido debe tener al menos un producto");
+        }
+
+        for (PedidoItem item : pedido.getItems()) {
+            if (item.getProductoId() == null || item.getTitulo() == null || item.getPrecio() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cada producto debe tener productoId, titulo y precio");
+            }
+
+            if (item.getCantidad() == null || item.getCantidad() <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cantidad de cada producto debe ser mayor a 0");
+            }
+        }
+
         // Para despachar el pedido se necesita la direccion
         if ("despacho".equals(pedido.getEntrega())
                 && (pedido.getDireccion() == null || pedido.getDireccion().isBlank())) {
@@ -68,7 +96,7 @@ public class PedidoService {
     }
 
     public Pedido cambiarEstado(Long id, String estado) {
-        if (!ESTADOS.contains(estado)) {
+        if (estado == null || !ESTADOS.contains(estado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado no valido: " + estado);
         }
 
