@@ -18,6 +18,18 @@ public class MensajeriaService {
     }
 
     public Mensajeria guardar(Mensajeria contacto){
+        if (contacto.getNombreCompleto() == null || contacto.getNombreCompleto().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar su nombre");
+        }
+
+        if (contacto.getCorreo() == null || !contacto.getCorreo().contains("@")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingrese un correo valido");
+        }
+
+        if (contacto.getMensaje() == null || contacto.getMensaje().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar un mensaje");
+        }
+
         contacto.setId(null);
         contacto.setEstado("PENDIENTE");
         return repository.save(contacto);
