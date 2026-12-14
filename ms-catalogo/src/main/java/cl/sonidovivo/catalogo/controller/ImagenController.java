@@ -30,8 +30,19 @@ public class ImagenController {
     public ResponseEntity<byte[]> ver(@PathVariable String nombre) {
         byte[] imagen = service.leer(nombre);
 
+        // El tipo de la imagen se saca de la extension del archivo
+        MediaType tipo = MediaType.IMAGE_JPEG;
+
+        if (nombre.toLowerCase().endsWith(".png")) {
+            tipo = MediaType.IMAGE_PNG;
+        }
+
+        if (nombre.toLowerCase().endsWith(".webp")) {
+            tipo = MediaType.parseMediaType("image/webp");
+        }
+
         return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_JPEG)
+                .contentType(tipo)
                 .body(imagen);
     }
 

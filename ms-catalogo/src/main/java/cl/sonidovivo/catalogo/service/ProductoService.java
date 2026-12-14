@@ -11,6 +11,9 @@ import cl.sonidovivo.catalogo.repository.ProductoRepository;
 
 @Service
 public class ProductoService {
+
+    private static final List<String> CATEGORIAS = List.of("Cuerdas", "Teclados", "Vientos", "Percusión", "Audio", "Accesorios");
+
     private final ProductoRepository repository;
 
     public ProductoService(ProductoRepository repository) {
@@ -28,8 +31,53 @@ public class ProductoService {
     }
 
     public Producto guardar(Producto producto) {
+        validar(producto);
+
         producto.setId(null);
         return repository.save(producto);
+    }
+
+    public Producto editar(Long id, Producto datos) {
+        Producto producto = buscar(id);
+
+        validar(datos);
+
+        producto.setTitulo(datos.getTitulo());
+        producto.setDescripcion(datos.getDescripcion());
+        producto.setPrecio(datos.getPrecio());
+        producto.setImagen(datos.getImagen());
+        producto.setStock(datos.getStock());
+        producto.setCategoria(datos.getCategoria());
+
+        return repository.save(producto);
+    }
+
+    // Revisa que el producto venga completo antes de guardarlo
+    private void validar(Producto producto) {
+        if (producto.getTitulo() == null || producto.getTitulo().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar el titulo del producto");
+        }
+
+        if (producto.getDescripcion() == null || producto.getDescripcion().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar la descripcion del producto");
+        }
+
+        if (producto.getPrecio() == null || producto.getPrecio() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio debe ser mayor a 0");
+        }
+
+        if (producto.getImagen() == null || producto.getImagen().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar la imagen del producto");
+        }
+
+        if (producto.getStock() == null || producto.getStock() < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El stock no puede ser negativo");
+        }
+
+        if (producto.getCategoria() == null || !CATEGORIAS.contains(producto.getCategoria())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Categoria no valida. Use: " + String.join(", ", CATEGORIAS));
+        }
     }
 
     public Producto descontarStock(Long id, Integer cantidad) {
@@ -56,6 +104,11 @@ public class ProductoService {
 
     public Producto actualizarStock(Long id, Integer cantidad) {
         Producto producto = buscar(id);
+
+        if (cantidad == null || cantidad < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El stock no puede ser negativo");
+        }
+
         producto.setStock(cantidad);
         return repository.save(producto);
     }

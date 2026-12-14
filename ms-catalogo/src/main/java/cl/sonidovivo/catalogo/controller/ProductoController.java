@@ -47,6 +47,12 @@ public class ProductoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(guardado);
     }
 
+    @Operation(summary = "Editar producto", description = "Cambia los datos de un producto (titulo, precio, stock, etc). Solo vendedor o administrador.")
+    @PutMapping("/{id}")
+    public ResponseEntity<Producto> editar(@PathVariable Long id, @RequestBody Producto producto) {
+        return ResponseEntity.ok(service.editar(id, producto));
+    }
+
     @Operation(summary = "Descontar stock", description = "Resta del stock las unidades compradas. Se usa al confirmar un pedido.")
     @PutMapping("/{id}/descontar")
     public ResponseEntity<Producto> descontarStock(@PathVariable Long id, @RequestBody Producto producto) {
