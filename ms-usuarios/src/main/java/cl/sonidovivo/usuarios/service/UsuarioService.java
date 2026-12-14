@@ -12,6 +12,9 @@ import cl.sonidovivo.usuarios.repository.UsuarioRepository;
 
 @Service
 public class UsuarioService {
+
+    private static final List<String> ROLES = List.of("administrador", "vendedor", "cliente");
+
     private final UsuarioRepository repository;
     private final PasswordEncoder encoder;
 
@@ -39,6 +42,12 @@ public class UsuarioService {
     }
 
     public Usuario crear(Usuario usuario) {
+        validarDatos(usuario);
+
+        if (usuario.getClave() == null || usuario.getClave().length() < 8) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contrasena debe tener al menos 8 caracteres");
+        }
+
         if (repository.existsByCorreo(usuario.getCorreo())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ese correo ya esta registrado");
         }
@@ -57,6 +66,13 @@ public class UsuarioService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Usuario no encontrado con id: " + id));
 
+        validarDatos(datos);
+
+        // Si cambia el correo, no puede quedar igual al de otra cuenta
+        if (!usuario.getCorreo().equals(datos.getCorreo()) && repository.existsByCorreo(datos.getCorreo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ese correo ya esta registrado");
+        }
+
         usuario.setNombre(datos.getNombre());
         usuario.setCorreo(datos.getCorreo());
         usuario.setRol(datos.getRol());
@@ -64,6 +80,22 @@ public class UsuarioService {
         Usuario guardado = repository.save(usuario);
         guardado.setClave(null);
         return guardado;
+    }
+
+    // Nombre, correo y rol que se revisan al crear y al editar
+    private void validarDatos(Usuario datos) {
+        if (datos.getNombre() == null || datos.getNombre().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar el nombre");
+        }
+
+        if (datos.getCorreo() == null || !datos.getCorreo().contains("@")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ingrese un correo valido");
+        }
+
+        if (datos.getRol() == null || !ROLES.contains(datos.getRol())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Rol no valido. Use: " + String.join(", ", ROLES));
+        }
     }
 
     public Usuario cambiarEstado(Long id) {
