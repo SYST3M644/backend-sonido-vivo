@@ -1,0 +1,1 @@
+ALTER TABLE usuario ADD COLUMN direccion VARCHAR(255) NULL;

@@ -23,6 +23,14 @@ public class DatosIniciales implements CommandLineRunner {
         crear("Carlos Rojas", "admin@sonidovivo.cl", "admin123", "administrador");
         crear("Ana Soto", "vendedor@sonidovivo.cl", "vende123", "vendedor");
         crear("Pedro Diaz", "cliente@sonidovivo.cl", "cliente123", "cliente");
+
+        // El cliente de prueba queda con su direccion para probar el despacho
+        repository.findByCorreo("cliente@sonidovivo.cl").ifPresent(cliente -> {
+            if (cliente.getDireccion() == null) {
+                cliente.setDireccion("Av. Libertad 1250, Viña del Mar, Región de Valparaíso");
+                repository.save(cliente);
+            }
+        });
     }
 
     private void crear(String nombre, String correo, String clave, String rol) {

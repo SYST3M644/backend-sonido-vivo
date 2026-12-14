@@ -3,6 +3,7 @@ package cl.sonidovivo.usuarios.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +40,7 @@ public class AuthController {
                 usuario.getNombre(),
                 usuario.getCorreo(),
                 usuario.getRol(),
+                usuario.getDireccion(),
                 token);
 
         return ResponseEntity.ok(respuesta);
@@ -55,9 +57,18 @@ public class AuthController {
                 usuario.getNombre(),
                 usuario.getCorreo(),
                 usuario.getRol(),
+                usuario.getDireccion(),
                 token);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    @Operation(summary = "Guardar direccion", description = "Guarda la direccion de despacho del usuario con sesion iniciada. Cada cliente tiene una sola: la nueva reemplaza a la anterior.")
+    @PutMapping("/direccion")
+    public ResponseEntity<Usuario> guardarDireccion(@RequestHeader("Authorization") String cabecera, @RequestBody Usuario datos) {
+        String correo = tokenService.correoDelToken(cabecera.replace("Bearer ", ""));
+
+        return ResponseEntity.ok(usuarioService.guardarDireccion(correo, datos.getDireccion()));
     }
 
     @Operation(summary = "Renovar token", description = "Recibe un token que todavia no vence y entrega uno nuevo con otra hora de duracion.")
@@ -72,6 +83,7 @@ public class AuthController {
                 usuario.getNombre(),
                 usuario.getCorreo(),
                 usuario.getRol(),
+                usuario.getDireccion(),
                 token);
 
         return ResponseEntity.ok(respuesta);

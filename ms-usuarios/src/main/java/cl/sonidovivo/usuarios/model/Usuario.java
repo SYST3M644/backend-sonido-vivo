@@ -30,4 +30,8 @@ public class Usuario {
 
     @Column(nullable = false)
     private Boolean activo = true;
+
+    // Cada cliente tiene una sola direccion de despacho: "calle numero, comuna, region"
+    @Column(length = 255)
+    private String direccion;
 }

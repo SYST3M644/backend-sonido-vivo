@@ -77,6 +77,11 @@ public class UsuarioService {
         usuario.setCorreo(datos.getCorreo());
         usuario.setRol(datos.getRol());
 
+        // La direccion solo cambia si viene en los datos, asi no se borra al editar desde el panel
+        if (datos.getDireccion() != null) {
+            usuario.setDireccion(datos.getDireccion());
+        }
+
         Usuario guardado = repository.save(usuario);
         guardado.setClave(null);
         return guardado;
@@ -126,6 +131,24 @@ public class UsuarioService {
 
         datos.setRol("cliente");
         return crear(datos);
+    }
+
+    // Cada cliente tiene una sola direccion: la nueva reemplaza a la anterior
+    public Usuario guardarDireccion(String correo, String direccion) {
+        if (direccion == null || direccion.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe ingresar la direccion");
+        }
+
+        if (direccion.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La direccion es demasiado larga");
+        }
+
+        Usuario usuario = buscarPorCorreo(correo);
+        usuario.setDireccion(direccion.trim());
+
+        Usuario guardado = repository.save(usuario);
+        guardado.setClave(null);
+        return guardado;
     }
 
     public Usuario buscarPorCorreo(String correo) {
