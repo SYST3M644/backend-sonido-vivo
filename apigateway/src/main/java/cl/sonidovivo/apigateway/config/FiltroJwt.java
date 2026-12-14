@@ -117,12 +117,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
                 return atiendeLaTienda || cliente.equals(nombre);
             }
 
-            // La lista completa de pedidos es solo para la tienda
-            if (ruta.equals(PEDIDOS)) {
-                return atiendeLaTienda;
-            }
-
-            return true;
+            // La lista completa y el detalle de un pedido por id son solo para la tienda,
+            // asi un cliente no puede ver el pedido de otro cambiando el numero
+            return atiendeLaTienda;
         }
 
         // Cualquier usuario con sesion: por ejemplo renovar su token

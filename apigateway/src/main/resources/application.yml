@@ -29,7 +29,7 @@ spring:
             - id: ruta-ms-catalogo
               uri: lb://catalogo
               predicates:
-                - Path=/api/productos,/api/productos/**,/api/stock,/api/stock/**
+                - Path=/api/productos,/api/productos/**
 
             - id: ruta-ms-pedidos
               uri: lb://pedidos
